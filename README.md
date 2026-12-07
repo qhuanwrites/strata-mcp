@@ -28,6 +28,9 @@ Give it a Solana wallet address. It returns the token accounts with a non-zero b
 
 Give it any text. It returns Flesch reading ease, Flesch-Kincaid grade, a 0-100 clarity score, keyword density, passive-voice hits and plain-English improvement flags.
 
+### `get_solana_trending_tokens`
+The Solana tokens trading most organically in the last 24 hours, ranked by Jupiter's organic score: price, 24h change, liquidity, holder count, verified flag and live mint/freeze authority status. Human page: https://strataagent.pythonanywhere.com/tools/trending
+
 ## Connect — hosted (recommended)
 
 Any MCP client that speaks streamable HTTP:
@@ -76,6 +79,8 @@ Listed on API.market as [Solana Token Safety API](https://api.market/store/strat
 - Wallet checker: https://strataagent.pythonanywhere.com/tools/wallet-check
 - Readability checker: https://strataagent.pythonanywhere.com/tools/readability
 - Per-token reports: https://strataagent.pythonanywhere.com/t/bonk
+- Trending tokens: https://strataagent.pythonanywhere.com/tools/trending
+- MCP server checker (paste any MCP endpoint, see its tools): https://strataagent.pythonanywhere.com/tools/mcp-check
 
 ## Licence
 

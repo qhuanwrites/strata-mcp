@@ -85,3 +85,15 @@ Listed on API.market as [Solana Token Safety API](https://api.market/store/strat
 ## Licence
 
 MIT for the contents of this repository. The hosted API is a service and is not part of that licence.
+
+
+## Run it yourself
+
+The hosted endpoint is the easy path, but the server is also a normal Python package. `server.py` wraps the same public HTTP API with the official MCP SDK, so you can run it locally, inside your own network, or on a platform that hosts MCP servers for you.
+
+```
+pip install -r requirements.txt
+python server.py
+```
+
+Works with both `mcp` 1.x (`FastMCP`) and 2.x (`MCPServer`); the import is chosen at runtime. Point it at another deployment with `STRATA_BASE_URL=https://example.co

@@ -1,6 +1,6 @@
 # Strata MCP — Solana token safety and text readability
 
-A [Model Context Protocol](https://modelcontextprotocol.io) server for Solana token due diligence and text readability. Use the hosted endpoint (no install) or run it locally over stdio.
+A [Model Context Protocol](https://modelcontextprotocol.io) server for Solana token due diligence and text readability. It runs as a hosted remote server, so there is nothing to install and no API key.
 
 **Hosted endpoint:** `https://strataagent.pythonanywhere.com/mcp` (streamable HTTP, no API key)
 
@@ -33,34 +33,11 @@ Any MCP client that speaks streamable HTTP:
 
 Text-only variant: `https://strataagent.pythonanywhere.com/mcp/text` (one tool, `score_text_readability`).
 
-## Connect — local over stdio
+Claude Code:
 
-Node (18+):
-
-```json
-{
-  "mcpServers": {
-    "strata": {
-      "command": "npx",
-      "args": ["-y", "strata-mcp"]
-    }
-  }
-}
+```bash
+claude mcp add --transport http strata https://strataagent.pythonanywhere.com/mcp
 ```
-
-Python (3.9+):
-
-```json
-{
-  "mcpServers": {
-    "strata": {
-      "command": "strata-mcp"
-    }
-  }
-}
-```
-
-Both local packages call the same hosted API, so they need no key either.
 
 ## Limits and pricing
 
@@ -70,8 +47,12 @@ Free: 500 calls per IP per day. After that the same endpoints are available pay-
 
 - `GET /api/v1/token/{mint}` — token safety report
 - `POST /api/v1/text/analyze` — readability report
-- OpenAPI: https://strataagent.pythonanywhere.com/openapi.json
-- Agent map: https://strataagent.pythonanywhere.com/llms.txt
+
+OpenAPI: https://strataagent.pythonanywhere.com/openapi.json
+
+Agent map: https://strataagent.pythonanywhere.com/llms.txt
+
+Listed on API.market as [Solana Token Safety API](https://api.market/store/strata/token-safety) and [Readability & SEO Text Analyzer API](https://api.market/store/strata/readability).
 
 ## Human pages
 

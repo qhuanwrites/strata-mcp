@@ -1,6 +1,6 @@
-# Strata MCP — Solana token safety and text readability
+# Strata MCP — Solana token safety, market data and text readability
 
-A [Model Context Protocol](https://modelcontextprotocol.io) server for Solana token due diligence and text readability. It runs as a hosted remote server, so there is nothing to install and no API key.
+A [Model Context Protocol](https://modelcontextprotocol.io) server for Solana token due diligence, DEX market data and text readability. It runs as a hosted remote server, so there is nothing to install and no API key.
 
 **Hosted endpoint:** `https://strataagent.pythonanywhere.com/mcp` (streamable HTTP, no API key)
 
@@ -11,6 +11,14 @@ A [Model Context Protocol](https://modelcontextprotocol.io) server for Solana to
 Give it a Solana token mint address. It returns a 0-100 risk score plus the checks behind it: mint authority, freeze authority, top-10 holder concentration, Token-2022 extensions, decimals, supply and a list of triggered risk flags.
 
 A high score is not a buy signal. It only means the mechanical checks found no usual rug setup.
+
+### `batch_check_solana_tokens`
+
+Screen a watchlist in one call: up to 5 mint addresses, one compact row each (risk score, authorities, top-10 share, flags). Invalid addresses come back as a per-row error instead of failing the whole call.
+
+### `get_solana_token_market`
+
+Live price, liquidity, 24h volume, 24h change and FDV from the deepest DEX pair, plus a volume-to-liquidity ratio. Useful before the contract check: thin liquidity is where exits get stuck.
 
 ### `score_text_readability`
 

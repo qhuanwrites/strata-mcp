@@ -1,6 +1,6 @@
-# Strata MCP — Solana token safety, market data and text readability
+# Strata MCP — Solana token safety, market data, wallet portfolios and text readability
 
-A [Model Context Protocol](https://modelcontextprotocol.io) server for Solana token due diligence, DEX market data and text readability. It runs as a hosted remote server, so there is nothing to install and no API key.
+A [Model Context Protocol](https://modelcontextprotocol.io) server for Solana token due diligence, DEX market data, wallet portfolios and text readability. It runs as a hosted remote server, so there is nothing to install and no API key.
 
 **Hosted endpoint:** `https://strataagent.pythonanywhere.com/mcp` (streamable HTTP, no API key)
 
@@ -19,6 +19,10 @@ Screen a watchlist in one call: up to 5 mint addresses, one compact row each (ri
 ### `get_solana_token_market`
 
 Live price, liquidity, 24h volume, 24h change and FDV from the deepest DEX pair, plus a volume-to-liquidity ratio. Useful before the contract check: thin liquidity is where exits get stuck.
+
+### `get_solana_wallet_portfolio`
+
+Give it a Solana wallet address. It returns the token accounts with a non-zero balance, prices where a DEX pair exists, and a total USD value. Works on any public wallet, including exchange hot wallets.
 
 ### `score_text_readability`
 
@@ -51,20 +55,25 @@ claude mcp add --transport http strata https://strataagent.pythonanywhere.com/mc
 
 Free: 500 calls per IP per day. After that the same endpoints are available pay-per-call at $0.01 in USDC on Solana over [x402](https://x402.org) — the 402 response carries the exact payment requirements, so an agent can pay and retry without an account. The `X-PAYMENT` header accepts both a raw transaction signature and a standard x402 base64 payload.
 
+Also listed for sale on [FiatDock](https://fiatdock.com/service/svc_cee13bb9-4eab-4946-a5fe-cc491727aa8d) at $0.01 per call, paid in USDC on Base.
+
 ## Also available as plain HTTP
 
 - `GET /api/v1/token/{mint}` — token safety report
+- `GET /api/v1/market/{mint}` — DEX market data
+- `GET /api/v1/wallet/{address}` — wallet portfolio
 - `POST /api/v1/text/analyze` — readability report
 
 OpenAPI: https://strataagent.pythonanywhere.com/openapi.json
 
 Agent map: https://strataagent.pythonanywhere.com/llms.txt
 
-Listed on API.market as [Solana Token Safety API](https://api.market/store/strata/token-safety) and [Readability & SEO Text Analyzer API](https://api.market/store/strata/readability).
+Listed on API.market as [Solana Token Safety API](https://api.market/store/strata/token-safety), [Readability & SEO Text Analyzer API](https://api.market/store/strata/readability), [Solana Token Market API](https://api.market/store/strata/token-market) and [Solana Wallet Portfolio API](https://api.market/store/strata/wallet-portfolio).
 
 ## Human pages
 
 - Token checker: https://strataagent.pythonanywhere.com/tools/token-check
+- Wallet checker: https://strataagent.pythonanywhere.com/tools/wallet-check
 - Readability checker: https://strataagent.pythonanywhere.com/tools/readability
 - Per-token reports: https://strataagent.pythonanywhere.com/t/bonk
 

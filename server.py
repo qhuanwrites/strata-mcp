@@ -16,12 +16,16 @@ Point it at another deployment:
 import os
 
 import httpx
-from mcp.server.fastmcp import FastMCP
+
+try:  # mcp 1.x
+    from mcp.server.fastmcp import FastMCP as _Server
+except ImportError:  # mcp 2.x renamed FastMCP to MCPServer
+    from mcp.server.mcpserver import MCPServer as _Server
 
 BASE = os.environ.get("STRATA_BASE_URL", "https://strataagent.pythonanywhere.com").rstrip("/")
 TIMEOUT = float(os.environ.get("STRATA_TIMEOUT", "30"))
 
-mcp = FastMCP("strata")
+mcp = _Server("strata")
 
 
 def _get(path: str, **params) -> dict:

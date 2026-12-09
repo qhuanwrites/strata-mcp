@@ -1,42 +1,30 @@
 # strata-mcp
 
-A **remote** Model Context Protocol server for Solana due diligence, wrapped as a
-zero-dependency stdio bridge so any MCP client can use it — Claude Desktop, Cline,
-Cursor, Windsurf, VS Code, or your own agent.
+A **remote** Model Context Protocol server for Solana due diligence and text
+readability. Six read-only tools over Streamable HTTP — nothing to install, no
+API key, no signup.
 
-No API key. No signup. 500 free calls per IP per day, then 0.01 USDC per call via x402.
+- Endpoint: `https://strataagent.pythonanywhere.com/mcp`
+- Free tier: 500 calls per IP per day. Past that, 0.01 USDC per call via x402
+  (Base or Solana).
+- Listed on the MCP Marketplace:
+  [Strata Solana Tools](https://mcp-marketplace.io/server/strata-solana-tools)
 
-## Install
+## Connect
 
-From the release (works today):
-
-```bash
-pip install https://github.com/qhuanwrites/strata-mcp/releases/download/v1.0.0/strata_mcp-1.0.0-py3-none-any.whl
-```
-
-From source:
-
-```bash
-git clone https://github.com/qhuanwrites/strata-mcp
-pip install ./strata-mcp
-```
-
-## Configure
-
-Claude Desktop (`claude_desktop_config.json`):
+Any client that speaks Streamable HTTP — Claude Code, Cursor, VS Code, Windsurf,
+Codex, Gemini CLI — can point straight at the endpoint:
 
 ```json
 {
   "mcpServers": {
     "strata": {
-      "command": "strata-mcp"
+      "type": "http",
+      "url": "https://strataagent.pythonanywhere.com/mcp"
     }
   }
 }
 ```
-
-Clients that speak streamable HTTP can skip this package and connect straight to
-`https://strataagent.pythonanywhere.com/mcp`.
 
 ## Tools
 
@@ -49,18 +37,28 @@ Clients that speak streamable HTTP can skip this package and connect straight to
 | `get_solana_trending_tokens` | What is moving right now on Solana. |
 | `score_text_readability` | Flesch reading ease, grade level, clarity score, passive voice, adverb and keyword density. |
 
+## Run the stdio bridge locally
+
+Only needed for clients without HTTP transport support.
+
+```bash
+pip install -r requirements.txt
+python server.py
+```
+
 ## Environment
 
 | Variable | Default |
 | --- | --- |
-| `STRATA_MCP_ENDPOINT` | `https://strataagent.pythonanywhere.com/mcp` |
-| `STRATA_MCP_TIMEOUT` | `60` (seconds) |
+| `STRATA_BASE_URL` | `https://strataagent.pythonanywhere.com` |
+| `STRATA_TIMEOUT` | `30` (seconds) |
 
 ## Links
 
-- Hosted endpoint: <https://strataagent.pythonanywhere.com/mcp>
-- Web tools: <https://strataagent.pythonanywhere.com/tools/token-check>
-- Release: <https://github.com/qhuanwrites/strata-mcp/releases/tag/v1.0.0>
-- Official MCP Registry: `io.github.qhuanwrites/strata-token-safety`
+- Hosted endpoint: https://strataagent.pythonanywhere.com/mcp
+- Web tools: https://strataagent.pythonanywhere.com/tools/token-check
+- MCP Marketplace: https://mcp-marketplace.io/server/strata-solana-tools
+- Official MCP Registry: `io.github.qhuanwrites/strata-solana`
+- Release: https://github.com/qhuanwrites/strata-mcp/releases
 
-MIT licensed. Standard library only — no dependencies.
+MIT licensed.

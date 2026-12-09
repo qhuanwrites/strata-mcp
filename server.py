@@ -14,16 +14,34 @@ Point it at another deployment:
 """
 
 import os
+import urllib.parse
 
 import httpx
 
-try:  # mcp 1.x
-    from mcp.server.fastmcp import FastMCP as _Server
-except ImportError:  # mcp 2.x renamed FastMCP to MCPServer
+try:  # mcp 2.x
     from mcp.server.mcpserver import MCPServer as _Server
+except ImportError:  # mcp 1.x called it FastMCP
+    from mcp.server.fastmcp import FastMCP as _Server
 
 BASE = os.environ.get("STRATA_BASE_URL", "https://strataagent.pythonanywhere.com").rstrip("/")
 TIMEOUT = float(os.environ.get("STRATA_TIMEOUT", "30"))
+
+_B58 = set("123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz")
+
+
+def _address(value, field="address"):
+    """Reject anything that is not a plausible base58 Solana address.
+
+    Keeps user input out of the URL path unless it is 32-44 base58 characters,
+    so a stray slash, query string or unicode cannot reshape the request.
+    """
+    text = (value or "").strip()
+    if not 32 <= len(text) <= 44 or any(ch not in _B58 for ch in text):
+        raise ValueError(
+            "invalid Solana %s: expected 32-44 base58 characters, got %r" % (field, text[:60])
+        )
+    return urllib.parse.quote(text, safe="")
+
 
 mcp = _Server("strata")
 
@@ -51,7 +69,7 @@ def check_solana_token_safety(mint: str) -> dict:
     decimals, supply and the list of triggered risk flags. A high score only
     means the mechanical checks found no usual rug setup; it is not a buy signal.
     """
-    return _get("/api/v1/token/" + mint.strip())
+    return _get("/api/v1/token/" + _address(mint, "mint"))
 
 
 @mcp.tool()
@@ -63,13 +81,12 @@ def batch_check_solana_tokens(mints: list[str]) -> dict:
     instead of failing the whole batch.
     """
     rows = []
-    for mint in mints[:5]:
-        mint = mint.strip()
+    for mint in list(mints or [])[:5]:
         try:
-            data = _get("/api/v1/token/" + mint)
+            data = _get("/api/v1/token/" + _address(mint, "mint"))
             rows.append(
                 {
-                    "mint": mint,
+                    "mint": mint.strip(),
                     "symbol": data.get("symbol"),
                     "risk_score": data.get("risk_score"),
                     "mint_authority": data.get("mint_authority"),
@@ -79,7 +96,7 @@ def batch_check_solana_tokens(mints: list[str]) -> dict:
                 }
             )
         except Exception as exc:  # noqa: BLE001 - one bad row must not kill the batch
-            rows.append({"mint": mint, "error": str(exc)[:120]})
+            rows.append({"mint": str(mint)[:60], "error": str(exc)[:120]})
     return {"count": len(rows), "tokens": rows}
 
 
@@ -91,7 +108,7 @@ def get_solana_token_market(mint: str) -> dict:
     volume-to-liquidity ratio. Thin liquidity is where exits get stuck, so check
     this before the contract.
     """
-    return _get("/api/v1/market/" + mint.strip())
+    return _get("/api/v1/market/" + _address(mint, "mint"))
 
 
 @mcp.tool()
@@ -101,7 +118,7 @@ def get_solana_wallet_portfolio(address: str) -> dict:
     Returns the token accounts with a non-zero balance, prices where a DEX pair
     exists, and a total USD value. Works on any public wallet.
     """
-    return _get("/api/v1/wallet/" + address.strip())
+    return _get("/api/v1/wallet/" + _address(address))
 
 
 @mcp.tool()

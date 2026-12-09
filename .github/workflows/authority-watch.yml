@@ -1,0 +1,14 @@
+name: authority-watch
+
+on:
+  schedule:
+    - cron: "15 3 * * *"
+  workflow_dispatch: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger daily authority snapshot
+        run: |
+          curl -sS --max-time 280 "https://strataagent.pythonanywhere.com/api/v1/admin/watch?key=sw9f3c1d7a94b24e6f8a0c5d2e7b9134af" -o /dev/null -w "%{http_code}\n"

@@ -8,7 +8,7 @@ WORKDIR /app
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY server.py ./
+COPY server.py server_local.py ./
 
-# The server speaks MCP over stdio.
-CMD ["python", "server.py"]
+# Self-contained server: talks to a Solana RPC node directly, no hosted API.
+CMD ["python", "server_local.py"]

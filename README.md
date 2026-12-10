@@ -37,9 +37,28 @@ Codex, Gemini CLI — can point straight at the endpoint:
 | `get_solana_trending_tokens` | What is moving right now on Solana. |
 | `score_text_readability` | Flesch reading ease, grade level, clarity score, passive voice, adverb and keyword density. |
 
+## Run it locally (self-contained)
+
+`server_local.py` implements the checks itself: it talks to a Solana JSON-RPC
+node directly, so nothing leaves your machine and no hosted API is involved.
+
+```bash
+pip install -r requirements.txt
+python server_local.py
+```
+
+Tools: `check_solana_token_safety` (mint and freeze authority, supply, holder
+concentration, 0-100 risk score) and `get_mint_authorities`.
+
+| Variable | Default |
+| --- | --- |
+| `SOLANA_RPC_URL` | `https://api.mainnet-beta.solana.com` |
+| `SOLANA_TIMEOUT` | `30` (seconds) |
+
 ## Run the stdio bridge locally
 
-Only needed for clients without HTTP transport support.
+Only needed for clients without HTTP transport support, and only if you want the
+hosted data set (market prices, portfolios, trending) rather than the local checks.
 
 ```bash
 pip install -r requirements.txt

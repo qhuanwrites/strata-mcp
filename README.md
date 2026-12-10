@@ -62,3 +62,12 @@ python server.py
 - Release: https://github.com/qhuanwrites/strata-mcp/releases
 
 MIT licensed.
+
+## Full dataset (free)
+
+The 10-token sample here is a slice. The full **627-token** table - risk score, mint and freeze
+authority, top-10 and largest-holder share, supply, Token-2022 extensions, flags - is free:
+
+- CSV: <https://strataagent.pythonanywhere.com/api/v1/token-directory.csv>
+- Repo: <https://github.com/qhuanwrites/solana-token-safety-dataset>
+- DOI: <https://doi.org/10.5281/zenodo.25059865> (CC0)

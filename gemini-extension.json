@@ -1,0 +1,10 @@
+{
+  "name": "strata-solana",
+  "version": "1.2.0",
+  "description": "Solana token due diligence for AI agents: rug-pull risk score, mint and freeze authority, Token-2022 extensions, holder concentration, wallet portfolios and live DEX market data. Remote MCP server, no API key.",
+  "mcpServers": {
+    "strata-solana": {
+      "httpUrl": "https://strataagent.pythonanywhere.com/mcp"
+    }
+  }
+}

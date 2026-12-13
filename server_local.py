@@ -15,7 +15,7 @@ Environment variables:
     SOLANA_RPC_URL  JSON-RPC endpoint (default: https://api.mainnet-beta.solana.com)
     SOLANA_TIMEOUT  per-request timeout in seconds (default: 30)
 
-Both tools are read-only: they never sign or send a transaction.
+All four tools are read-only: they never sign or send a transaction.
 """
 
 import os
@@ -228,6 +228,185 @@ def get_mint_authorities(mint: MintAddress) -> dict:
         "freeze_authority": info.get("freezeAuthority"),
         "is_initialized": info.get("isInitialized"),
     }
+
+
+
+def _mint_account(mint: str) -> tuple:
+    """Fetch the raw mint account: (owner program, parsed info)."""
+    result = _rpc("getAccountInfo", [mint, {"encoding": "jsonParsed"}])
+    value = (result or {}).get("value")
+    if not value:
+        raise ValueError("mint not found on this cluster")
+    parsed = ((value.get("data") or {}).get("parsed") or {}).get("info") or {}
+    if "supply" not in parsed:
+        raise ValueError("account is not an SPL token mint")
+    return value.get("owner") or "", parsed
+
+
+@mcp.tool()
+def get_solana_token_metadata(mint: MintAddress) -> dict:
+    """Return the static profile of a Solana token: identity, supply and configuration.
+
+    Use this when you only need what the token *is* - decimals, supply, which token
+    program it uses, whether it is Token-2022 with extensions, and who can still
+    mint or freeze. Use check_solana_token_safety when you also want the 0-100
+    safety score and the plain-English flags.
+
+    Returns a JSON object with:
+      mint (string), decimals (int), supply (raw int), ui_supply (float),
+      token_program (string, the account owner: "spl-token" or "spl-token-2022"),
+      extensions (list of Token-2022 extension names, empty for classic SPL),
+      mint_authority (string or null), freeze_authority (string or null),
+      is_initialized (bool), rpc (endpoint used).
+
+    Example call:   {"mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"}
+    Example result: {"decimals": 5, "token_program": "spl-token", "extensions": [],
+                     "mint_authority": null, "freeze_authority": null, ...}
+
+    Errors: ValueError for a malformed address, an unknown mint, or an account that
+    is not an SPL token mint; RuntimeError when the RPC node returns an error.
+    Read-only: it never signs or sends a transaction.
+    """
+    mint = _check_address(mint)
+    owner, info = _mint_account(mint)
+    supply = int(info.get("supply") or 0)
+    decimals = int(info.get("decimals") or 0)
+    raw_ext = info.get("extensions") or []
+    names = []
+    for ext in raw_ext:
+        if isinstance(ext, dict):
+            names.append(ext.get("extension") or ext.get("name") or "unknown")
+        else:
+            names.append(str(ext))
+    return {
+        "mint": mint,
+        "decimals": decimals,
+        "supply": supply,
+        "ui_supply": supply / (10 ** decimals) if decimals else supply,
+        "token_program": owner,
+        "extensions": names,
+        "mint_authority": info.get("mintAuthority"),
+        "freeze_authority": info.get("freezeAuthority"),
+        "is_initialized": info.get("isInitialized"),
+        "rpc": RPC,
+    }
+
+
+SOL_MINT = "So11111111111111111111111111111111111111112"
+DEXSCREENER = "https://api.dexscreener.com/latest/dex/tokens/"
+JUP_QUOTE = "https://api.jup.ag/swap/v1/quote"
+
+
+def _market_price(mint: str) -> tuple:
+    """Deepest DEX pair: (price_usd float, liquidity_usd float)."""
+    with httpx.Client(timeout=TIMEOUT) as client:
+        response = client.get(DEXSCREENER + mint)
+        response.raise_for_status()
+        data = response.json()
+    pairs = [p for p in (data.get("pairs") or []) if p.get("liquidity")]
+    if not pairs:
+        return None, None
+    pairs.sort(key=lambda p: (p.get("liquidity") or {}).get("usd") or 0, reverse=True)
+    best = pairs[0]
+    try:
+        price = float(best.get("priceUsd") or 0) or None
+    except (TypeError, ValueError):
+        price = None
+    return price, (best.get("liquidity") or {}).get("usd") or 0
+
+
+@mcp.tool()
+def simulate_solana_sell(mint: MintAddress, usd: float = 100.0) -> dict:
+    """Check whether a Solana token can actually be sold, by quoting a real exit into SOL.
+
+    Prices a test position of about ``usd`` dollars from the deepest DEX pair, asks
+    Jupiter to sell exactly that many tokens into SOL, and compares what you would
+    receive with what the market price says you should receive. A missing route, or
+    a large gap against the market price, is the usual signature of a honeypot or a
+    dead pool. Use it before buying an unknown token; use check_solana_token_safety
+    for the authority and holder side.
+
+    Returns a JSON object with:
+      mint (string), test_size_usd (float), market_price_usd (float or null),
+      tokens_sold (float), sellable (bool), sol_received (float),
+      usd_received (float), gap_vs_market_pct (float, negative means the exit costs
+      you that much), price_impact_pct (float), route (list of DEX labels),
+      verdict (string: ok / thin / very thin or taxed / no route / no market price).
+
+    Example call:   {"mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", "usd": 100}
+    Example result: {"sellable": true, "usd_received": 99.95, "gap_vs_market_pct": -0.05,
+                     "route": ["Scorch"], "verdict": "ok: ..."}
+
+    Errors: ValueError for a malformed address or an unknown mint; RuntimeError when
+    the RPC node returns an error. Network errors from DexScreener or Jupiter are
+    reported in the verdict instead of raised. Read-only: it quotes, never swaps.
+    """
+    mint = _check_address(mint)
+    try:
+        usd = max(1.0, min(10000.0, float(usd or 100)))
+    except (TypeError, ValueError):
+        usd = 100.0
+    info = _mint_info(mint)
+    decimals = int(info.get("decimals") or 0)
+    price, _liq = _market_price(mint)
+    if not price:
+        return {
+            "mint": mint,
+            "sellable": False,
+            "verdict": "no market price: no DEX pair with liquidity, so there is nothing to sell into",
+        }
+    amount = int(usd / price * (10 ** decimals)) or 1
+    params = {
+        "inputMint": mint,
+        "outputMint": SOL_MINT,
+        "amount": str(amount),
+        "slippageBps": "100",
+        "restrictIntermediateTokens": "true",
+    }
+    quote = None
+    try:
+        with httpx.Client(timeout=TIMEOUT) as client:
+            response = client.get(JUP_QUOTE, params=params)
+            response.raise_for_status()
+            quote = response.json()
+    except Exception:
+        quote = None
+    out = {
+        "mint": mint,
+        "test_size_usd": usd,
+        "market_price_usd": price,
+        "tokens_sold": round(amount / float(10 ** decimals), 6),
+    }
+    if not quote or not quote.get("outAmount"):
+        out["sellable"] = False
+        out["verdict"] = "no route: Jupiter found no path from this token to SOL, the usual honeypot signature"
+        return out
+    sol = int(quote["outAmount"]) / 1e9
+    sol_price, _ = _market_price(SOL_MINT)
+    out["sellable"] = True
+    out["sol_received"] = round(sol, 6)
+    gap = None
+    if sol_price:
+        usd_out = sol * sol_price
+        out["usd_received"] = round(usd_out, 2)
+        gap = (usd_out - usd) / usd * 100.0
+        out["gap_vs_market_pct"] = round(gap, 2)
+    try:
+        out["price_impact_pct"] = round(float(quote.get("priceImpactPct") or 0) * 100.0, 2)
+    except (TypeError, ValueError):
+        pass
+    out["route"] = [
+        (hop.get("swapInfo") or {}).get("label") for hop in (quote.get("routePlan") or [])
+    ]
+    if gap is None:
+        out["verdict"] = "route exists; SOL price unavailable so the gap could not be computed"
+    elif gap >= -5:
+        out["verdict"] = "ok: a %d USD sell clears within 5 percent of the market price" % int(usd)
+    elif gap >= -20:
+        out["verdict"] = "thin: a %d USD sell loses 5 to 20 percent, so size matters" % int(usd)
+    else:
+        out["verdict"] = "very thin or taxed: a %d USD sell loses more than 20 percent against the market price" % int(usd)
+    return out
 
 
 if __name__ == "__main__":

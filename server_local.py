@@ -141,7 +141,7 @@ def _score(info: dict, shares: list) -> tuple:
 
 @mcp.tool()
 def check_solana_token_safety(mint: MintAddress) -> dict:
-    """Score a Solana token for rug-pull risk on a 0-100 scale (higher = riskier).
+    """Score a Solana token for safety on a 0-100 scale (100 = cleanest, 0 = worst).
 
     Use this before buying, airdropping to, or recommending an SPL token. It reads
     the mint account and the largest token accounts straight from a Solana RPC node
@@ -159,10 +159,13 @@ def check_solana_token_safety(mint: MintAddress) -> dict:
       mint_authority (string or null), freeze_authority (string or null),
       top_holder_share (0-1 float or null), top10_share (0-1 float or null),
       holder_sample (int, how many accounts were sampled),
-      risk_score (0-100 int), risk_flags (list of strings), rpc (endpoint used).
+      risk_score and safety_score (both 0-100, 100 = no risk flags found),
+      penalty_points (how many points the flags took off), risk_flags (list of
+      strings), rpc (endpoint used). risk_score is kept for compatibility and
+      carries the same value as safety_score.
 
     Example call:   {"mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"}
-    Example result: {"risk_score": 0, "risk_flags": [], "mint_authority": null,
+    Example result: {"risk_score": 100, "safety_score": 100, "risk_flags": [],
                      "freeze_authority": null, "top10_share": 0.4039, ...}
 
     Errors: ValueError for a malformed address, an unknown mint, or an account that
@@ -175,7 +178,8 @@ def check_solana_token_safety(mint: MintAddress) -> dict:
     decimals = int(info.get("decimals") or 0)
     holders = _largest_accounts(mint)
     shares = _shares(holders, supply)
-    score, flags = _score(info, shares)
+    penalty, flags = _score(info, shares)
+    safety = max(0, 100 - penalty)
     return {
         "mint": mint,
         "decimals": decimals,
@@ -186,7 +190,9 @@ def check_solana_token_safety(mint: MintAddress) -> dict:
         "top_holder_share": round(shares[0], 6) if shares else None,
         "top10_share": round(sum(shares[:10]), 6) if shares else None,
         "holder_sample": len(shares),
-        "risk_score": score,
+        "risk_score": safety,
+        "safety_score": safety,
+        "penalty_points": penalty,
         "risk_flags": flags,
         "rpc": RPC,
     }

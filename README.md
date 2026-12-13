@@ -1,7 +1,7 @@
 # strata-mcp
 
 A **remote** Model Context Protocol server for Solana due diligence and text
-readability. Six read-only tools over Streamable HTTP — nothing to install, no
+readability. Fifteen read-only tools over Streamable HTTP — nothing to install, no
 API key, no signup.
 
 - Endpoint: `https://strataagent.pythonanywhere.com/mcp`
@@ -32,9 +32,18 @@ Codex, Gemini CLI — can point straight at the endpoint:
 | --- | --- |
 | `check_solana_token_safety` | Is this token safe to touch? Mint/freeze authority, supply, holder concentration, 0–100 risk score, plain-English flags. |
 | `batch_check_solana_tokens` | Screen up to 5 tokens in one call — one compact line each. |
+| `get_solana_token_metadata` | Symbol, decimals, supply, token program, Token-2022 extensions, mint/freeze authority, top-10 share, holder count. |
+| `simulate_solana_sell` | Can you actually get out? Quotes a ~$100 sell into SOL and shows the gap against the market price, plus the DEX route. No route is the usual honeypot signature. |
 | `get_solana_token_market` | Price, liquidity, 24h volume and change from the deepest DEX pair. |
 | `get_solana_wallet_portfolio` | Everything a wallet holds, priced in USD, plus the total. |
 | `get_solana_trending_tokens` | What is moving right now on Solana. |
+| `resolve_solana_token` | Turn a symbol or a name into a mint address. |
+| `list_risky_tokens` | The riskiest tokens in the 627-token snapshot. |
+| `authority_changes` | Mint or freeze authority switched on or off since yesterday. |
+| `premium_token_report` | Deep paid report (0.01 USDC): everything above in one call. |
+| `extract_web_page` | Any URL to clean Markdown. |
+| `scan_prompt_injection` | 0-100 prompt-injection risk for text or a live page. |
+| `search_academic_papers` | 250M+ papers, title and abstract. |
 | `score_text_readability` | Flesch reading ease, grade level, clarity score, passive voice, adverb and keyword density. |
 
 ## Run it locally (self-contained)
@@ -76,6 +85,7 @@ python server.py
 
 - Hosted endpoint: https://strataagent.pythonanywhere.com/mcp
 - Web tools: https://strataagent.pythonanywhere.com/tools/token-check
+- Sell simulator (can you exit?): https://strataagent.pythonanywhere.com/tools/sell-sim
 - MCP Marketplace: https://mcp-marketplace.io/server/strata-solana-tools
 - Official MCP Registry: `io.github.qhuanwrites/strata-solana`
 - Release: https://github.com/qhuanwrites/strata-mcp/releases

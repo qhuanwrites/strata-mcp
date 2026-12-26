@@ -16,7 +16,7 @@ Use the Strata Solana Tools MCP server (already configured in this plugin) to ch
 
 ## Steps
 
-1. Resolve the token: `resolve_solana_token` (symbol or name -> mint address).
+1. Resolve the token: `resolve_solana_token` (symbol or name -> mint address). Matches are not unique: if more than one mint comes back, show the candidates and ask the user which one they mean before checking, and use that same mint for every later step.
 2. Run `check_solana_token_safety` for the 0-100 risk score, mint/freeze authority, holder concentration and plain-English flags.
 3. Run `simulate_solana_sell` to see whether a ~$100 sell routes and how big the gap is against the market price.
 4. Optionally `get_solana_token_market` for price, liquidity and 24h volume.
@@ -26,6 +26,6 @@ Use the Strata Solana Tools MCP server (already configured in this plugin) to ch
 - The score runs 0-100 and the tool returns plain-English flags; read the flags, not just the number.
 - An active mint authority means more tokens can be minted. An active freeze authority means holders can be frozen.
 - A high top-10 holder share means the supply is concentrated.
-- No DEX route for a sell is the usual honeypot signature.
+- If `simulate_solana_sell` finds no route, treat it as inconclusive (thin liquidity or an unsupported pool can cause it too), not as proof of a honeypot.
 
 Free tier: 500 calls per IP per day, then 0.01 USDC per call via x402. Read-only, no API key.

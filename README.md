@@ -10,6 +10,8 @@ API key, no signup.
 - Listed on the MCP Marketplace:
   [Strata Solana Tools](https://mcp-marketplace.io/server/strata-solana-tools)
 
+[![Add to Kiro](https://kiro.dev/images/add-to-kiro.svg)](https://kiro.dev/launch/mcp/add?name=strata-solana-tools&config=%7B%22url%22%3A%22https%3A%2F%2Fstrataagent.pythonanywhere.com%2Fmcp%22%2C%22disabled%22%3Afalse%2C%22autoApprove%22%3A%5B%5D%7D)
+
 ## Connect
 
 Any client that speaks Streamable HTTP — Claude Code, Cursor, VS Code, Windsurf,
@@ -100,3 +102,9 @@ authority, top-10 and largest-holder share, supply, Token-2022 extensions, flags
 - CSV: <https://strataagent.pythonanywhere.com/api/v1/token-directory.csv>
 - Repo: <https://github.com/qhuanwrites/solana-token-safety-dataset>
 - DOI: <https://doi.org/10.5281/zenodo.25059865> (CC0)
+
+## Support and privacy
+
+- Support: qiangsheng.huan.de@gmail.com
+- Privacy policy: https://strataagent.pythonanywhere.com/privacy
+- Terms: https://strataagent.pythonanywhere.com/terms

@@ -1,6 +1,6 @@
 ---
 name: solana-token-safety
-description: Check a Solana token before trading or recommending it - mint and freeze authority, holder concentration, a 0-100 rug-pull risk score, DEX liquidity, and whether a ~$100 sell can actually go through. Use when asked about a Solana token's safety, rug risk, or whether it is a honeypot.
+description: Check a Solana token before trading or recommending it - mint and freeze authority, holder concentration, a 0-100 safety score (100 = cleanest), DEX liquidity, and whether a ~$100 sell can actually go through. Use when asked about a Solana token's safety, rug risk, or whether it is a honeypot.
 ---
 
 # Solana Token Safety

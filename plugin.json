@@ -1,0 +1,23 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
+  "name": "strata-solana-tools",
+  "displayName": "Strata Solana Tools",
+  "version": "1.0.0",
+  "description": "Solana token due diligence for AI agents: mint and freeze authority, holder concentration, a 0-100 rug-pull risk score, DEX market data, a sell simulator and wallet portfolios. Read-only, no API key.",
+  "author": {
+    "name": "Strata",
+    "url": "https://strataagent.pythonanywhere.com"
+  },
+  "homepage": "https://strataagent.pythonanywhere.com/mcp-servers",
+  "repository": "https://github.com/qhuanwrites/strata-mcp",
+  "license": "MIT",
+  "privacyPolicyUrl": "https://strataagent.pythonanywhere.com/privacy",
+  "termsOfServiceUrl": "https://strataagent.pythonanywhere.com/terms",
+  "keywords": [
+    "solana",
+    "crypto",
+    "token-safety",
+    "defi",
+    "mcp"
+  ]
+}

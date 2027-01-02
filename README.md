@@ -1,5 +1,7 @@
 # strata-mcp
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-qhuanwrites-strata-mcp-11a3745c/badge.svg)](https://www.tensorblock.co/mcp/servers/github-qhuanwrites-strata-mcp-11a3745c)
+
 A **remote** Model Context Protocol server for Solana due diligence and text
 readability. Fifteen read-only tools over Streamable HTTP — nothing to install, no
 API key, no signup.
